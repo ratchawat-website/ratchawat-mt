@@ -34,12 +34,13 @@ if (!secretKey) {
   );
   process.exit(1);
 }
-if (!secretKey.startsWith("sk_test_") && !secretKey.startsWith("sk_live_")) {
-  console.error("ERROR: STRIPE_SECRET_KEY must start with sk_test_ or sk_live_.");
+if (!/^(sk|rk)_(test|live)_/.test(secretKey)) {
+  console.error("ERROR: STRIPE_SECRET_KEY must be a sk_ or rk_ (restricted) key.");
   process.exit(1);
 }
 
-const isLive = secretKey.startsWith("sk_live_");
+// rk_live_ = restricted key (least privilege for a one-off LIVE seed).
+const isLive = /^(sk|rk)_live_/.test(secretKey);
 const mode = isLive ? "LIVE" : "TEST";
 const constName = isLive ? "VAT_TAX_RATE_ID_LIVE" : "VAT_TAX_RATE_ID_TEST";
 const stripe = new Stripe(secretKey);

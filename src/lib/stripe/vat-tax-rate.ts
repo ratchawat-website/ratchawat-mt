@@ -8,7 +8,7 @@ import { isStripeLiveMode } from "@/content/pricing";
  * Stripe Tax / automatic_tax is a paid product that needs a registration.
  */
 export const VAT_TAX_RATE_ID_TEST: string = "txr_1UlLvfRu1Uc6NzUvjJT5zUbv";
-export const VAT_TAX_RATE_ID_LIVE: string = "";
+export const VAT_TAX_RATE_ID_LIVE: string = "txr_1UlMNqRu1Uc6NzUvhDp8Il7K";
 
 /**
  * TaxRate ID for the current Stripe mode, or undefined when it was never

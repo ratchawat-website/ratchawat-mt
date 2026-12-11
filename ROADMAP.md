@@ -19,6 +19,7 @@
 - [x] Emails d'accueil Group / Private / Accommodation
 - [x] Formule 5 cours collectifs 1 600 THB (Stripe TEST seedé)
 - [ ] Entraîneurs : en attente des photos et bios de la cliente
+- [x] Seed LIVE fait le 2026-12-11 (TaxRate `txr_1UlMNqRu1Uc6NzUvhDp8Il7K`, pack `price_1UlMNrRu1Uc6NzUvQP484ogw`, 0 écart sur les 19 prix LIVE existants)
 - [ ] Déploiement, dans cet ordre STRICT : (1) `npm run stripe:seed-vat` puis `npm run stripe:seed` avec la clé LIVE (écrivent les IDs LIVE dans le code) ; (2) commit des IDs ; (3) push `main`. Sans l'étape 1, TOUT paiement en prod échoue (refus volontaire de facturer sans TVA). (4) Smoke prod : un récap affiche la TVA, la page Stripe montre « VAT (7%) » (ne pas payer).
 
 ---

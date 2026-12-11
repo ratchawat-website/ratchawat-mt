@@ -15,7 +15,8 @@
  *   npm run stripe:seed
  *
  * Required env (in .env.local):
- *   STRIPE_SECRET_KEY (sk_test_... for test, sk_live_... for live)
+ *   STRIPE_SECRET_KEY (sk_test_... for test, sk_live_... or a restricted
+ *   rk_live_... for live)
  */
 
 import Stripe from "stripe";
@@ -35,7 +36,8 @@ if (!secretKey) {
   process.exit(1);
 }
 
-const isLive = secretKey.startsWith("sk_live_");
+// rk_live_ = restricted key (least privilege for a one-off LIVE seed).
+const isLive = /^(sk|rk)_live_/.test(secretKey);
 const mode = isLive ? "LIVE" : "TEST";
 const productField = isLive ? "stripeProductIdLive" : "stripeProductIdTest";
 const priceField = isLive ? "stripePriceIdLive" : "stripePriceIdTest";

@@ -92,6 +92,8 @@ export const PRICES: PriceItem[] = [
   },
   {
     id: "group-5-class-pack",
+    stripeProductIdLive: "prod_VmwG9bIoFTaPDP",
+    stripePriceIdLive: "price_1UlMNrRu1Uc6NzUvQP484ogw",
     stripeProductIdTest: "prod_VmvmPGg4VbFWLo",
     stripePriceIdTest: "price_1UlLuZRu1Uc6NzUvHhwktRKr",
     name: "5 Group Classes Pack",
