@@ -3,10 +3,23 @@
 > **Source of truth for what to build.** Read this at the start of every session alongside PROJECT-STATUS.md.
 > Update task statuses as work progresses. Never start work without checking the current phase.
 
-**Last updated:** 2026-09-24 (passe d'hygiène : Phases 1-8 archivées ; dernier changement produit : 2026-07-14, vagues 1 + 2a + 2b MERGÉES et DÉPLOYÉES en prod, seed Stripe LIVE fait)
-**Current phase:** Post-launch — Brief cliente juillet 2026 **SHIPPED** (reste : archivage des anciens prix Stripe live + 4 confirmations cliente spec §7)
+**Last updated:** 2026-12-11 (brief cliente décembre 2026 implémenté en local, non déployé)
+**Current phase:** Post-launch — Brief cliente décembre 2026 (CGV, TVA, emails, pack 5 cours) prêt en local, déploiement en attente
 
 > **Phase ordering (post-Phase 4 restructure, 2026-04-15):** Before go-live we split the generic "Security & Quality" bucket into 4 sequential phases (5 → 8) so work happens in the right order. Go-live (Phase 9) is the FINAL phase, unblocked only when all content, media, SEO, and security/perf/a11y work is done. Do not skip ahead.
+
+---
+
+## Brief cliente décembre 2026
+
+**Status:** Implémenté et vérifié en local le 2026-12-11 (voir PROJECT-STATUS). NON poussé, NON déployé.
+
+- [x] Case CGV obligatoire + preuve Stripe (session + PaymentIntent) + `/terms` verbatim
+- [x] TVA 7 % au paiement en ligne (TaxRate Stripe TEST créé)
+- [x] Emails d'accueil Group / Private / Accommodation
+- [x] Formule 5 cours collectifs 1 600 THB (Stripe TEST seedé)
+- [ ] Entraîneurs : en attente des photos et bios de la cliente
+- [ ] Déploiement, dans cet ordre STRICT : (1) `npm run stripe:seed-vat` puis `npm run stripe:seed` avec la clé LIVE (écrivent les IDs LIVE dans le code) ; (2) commit des IDs ; (3) push `main`. Sans l'étape 1, TOUT paiement en prod échoue (refus volontaire de facturer sans TVA). (4) Smoke prod : un récap affiche la TVA, la page Stripe montre « VAT (7%) » (ne pas payer).
 
 ---
 
