@@ -15,6 +15,9 @@ import {
   DTV_POLICY_REFUSAL,
 } from "@/content/policies";
 
+import { PaymentRows, TermsLine } from "./parts";
+import { paymentFromNet, type PaymentSummary } from "../payment";
+
 export interface DtvApplicationEmailData {
   id: string;
   first_name: string;
@@ -30,6 +33,10 @@ export interface DtvApplicationEmailData {
   arrival_date: string;
   price_id: string;
   price_amount: number;
+  /** Subtotal / VAT / total. Absent = derived from price_amount (net) + 7% VAT. */
+  payment?: PaymentSummary;
+  /** ISO timestamp of the Terms & Conditions acceptance (checkout metadata). */
+  terms_accepted_at?: string | null;
 }
 
 interface Props {
@@ -68,10 +75,11 @@ export function DTVApplicationReceived({ application, packageName }: Props) {
             <Text>
               <strong>Package:</strong> {packageName}
             </Text>
-            <Text>
-              <strong>Total paid:</strong>{" "}
-              {application.price_amount.toLocaleString("en-US")} THB
-            </Text>
+            <PaymentRows
+              payment={
+                application.payment ?? paymentFromNet(application.price_amount)
+              }
+            />
           </Section>
 
           <Section>
@@ -144,6 +152,7 @@ export function DTVApplicationReceived({ application, packageName }: Props) {
           <Text style={{ fontSize: 12, color: "#999" }}>
             Application ID: {application.id}
           </Text>
+          <TermsLine acceptedAt={application.terms_accepted_at} />
         </Container>
       </Body>
     </Html>

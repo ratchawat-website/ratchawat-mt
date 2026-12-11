@@ -10,6 +10,21 @@ import { DTVAdminNotification } from "./templates/DTVAdminNotification";
 import type { BookingEmailData } from "./types";
 import { getPriceById } from "@/content/pricing";
 import { stayLabelFromPriceId } from "@/lib/booking/stay";
+import { formatThbAmount } from "@/lib/booking/vat";
+import { getWelcomeEmailKind } from "./welcome-kind";
+import { paymentFromNet } from "./payment";
+import {
+  WelcomeGroup,
+  WELCOME_GROUP_SUBJECT,
+} from "./templates/WelcomeGroup";
+import {
+  WelcomePrivate,
+  WELCOME_PRIVATE_SUBJECT,
+} from "./templates/WelcomePrivate";
+import {
+  WelcomeAccommodation,
+  WELCOME_ACCOMMODATION_SUBJECT,
+} from "./templates/WelcomeAccommodation";
 
 function getResend(): Resend {
   if (!process.env.RESEND_API_KEY) {
@@ -36,12 +51,32 @@ export async function sendBookingConfirmationEmail(booking: BookingEmailData) {
     stayLabelFromPriceId(booking.price_id) ??
     booking.price_id;
 
-  const html = await render(BookingConfirmed({ booking, packageName }));
+  // The owner's welcome texts replace the generic confirmation for group,
+  // private and accommodation bookings. Fighter-only, DTV and anything
+  // unrecognised keep the generic email.
+  const kind = getWelcomeEmailKind(booking.price_id);
+  const props = { booking, packageName };
+  const { element, subject } =
+    kind === "group"
+      ? { element: WelcomeGroup(props), subject: WELCOME_GROUP_SUBJECT }
+      : kind === "private"
+        ? { element: WelcomePrivate(props), subject: WELCOME_PRIVATE_SUBJECT }
+        : kind === "accommodation"
+          ? {
+              element: WelcomeAccommodation(props),
+              subject: WELCOME_ACCOMMODATION_SUBJECT,
+            }
+          : {
+              element: BookingConfirmed(props),
+              subject: "Your booking at Ratchawat Muay Thai is confirmed",
+            };
+
+  const html = await render(element);
 
   return resend.emails.send({
     from: getFromAddress(),
     to: booking.client_email,
-    subject: "Your booking at Ratchawat Muay Thai is confirmed",
+    subject,
     html,
   });
 }
@@ -105,7 +140,7 @@ export async function sendDtvAdminNotificationEmail(
   return resend.emails.send({
     from: getFromAddress(),
     to: adminEmail,
-    subject: `[DTV] ${application.first_name} ${application.last_name} — ${packageName} — ${application.price_amount.toLocaleString("en-US")} THB paid`,
+    subject: `[DTV] ${application.first_name} ${application.last_name} — ${packageName} — ${formatThbAmount((application.payment ?? paymentFromNet(application.price_amount)).total)} THB paid`,
     html,
   });
 }

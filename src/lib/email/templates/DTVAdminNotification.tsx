@@ -11,6 +11,8 @@ import {
   Hr,
 } from "@react-email/components";
 import type { DtvApplicationEmailData } from "./DTVApplicationReceived";
+import { PaymentRows } from "./parts";
+import { paymentFromNet } from "../payment";
 
 interface Props {
   application: DtvApplicationEmailData;
@@ -44,10 +46,12 @@ export function DTVAdminNotification({
             <Text>
               <strong>Package:</strong> {packageName} ({application.price_id})
             </Text>
-            <Text>
-              <strong>Amount paid:</strong>{" "}
-              {application.price_amount.toLocaleString("en-US")} THB
-            </Text>
+            <PaymentRows
+              payment={
+                application.payment ?? paymentFromNet(application.price_amount)
+              }
+              subtotalLabel="Amount (excl. VAT)"
+            />
           </Section>
 
           <Hr />

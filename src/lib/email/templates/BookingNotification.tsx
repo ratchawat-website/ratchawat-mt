@@ -10,6 +10,7 @@ import {
   Hr,
 } from "@react-email/components";
 import type { BookingEmailData } from "../types";
+import { PaymentRows, resolvePayment } from "./parts";
 
 interface Props {
   booking: BookingEmailData;
@@ -34,10 +35,10 @@ export function BookingNotification({ booking, packageName }: Props) {
             <Text>
               <strong>Type:</strong> {booking.type}
             </Text>
-            <Text>
-              <strong>Amount:</strong>{" "}
-              {booking.price_amount.toLocaleString("en-US")} THB
-            </Text>
+            <PaymentRows
+              payment={resolvePayment(booking)}
+              subtotalLabel="Amount (excl. VAT)"
+            />
             <Text>
               <strong>Participants:</strong> {booking.num_participants}
             </Text>

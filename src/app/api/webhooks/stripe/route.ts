@@ -11,6 +11,7 @@ import type { BookingEmailData } from "@/lib/email/types";
 import type { DtvApplicationEmailData } from "@/lib/email/templates/DTVApplicationReceived";
 import { getPriceById } from "@/content/pricing";
 import { getCapacityUnits } from "@/lib/booking/pricing";
+import { paymentFromStripeSession } from "@/lib/email/payment";
 
 // Stripe.webhooks.constructEvent uses Node crypto and is not Edge-safe.
 export const runtime = "nodejs";
@@ -140,6 +141,8 @@ export async function POST(request: Request) {
         arrival_date: app.arrival_date,
         price_id: app.price_id,
         price_amount: app.price_amount,
+        payment: paymentFromStripeSession(session, app.price_amount),
+        terms_accepted_at: meta.terms_accepted_at ?? null,
       };
 
       try {
@@ -221,6 +224,9 @@ export async function POST(request: Request) {
       client_phone: updated.client_phone,
       client_nationality: updated.client_nationality,
       notes: updated.notes,
+      // Whole-session amounts: a multi-session cart is one Stripe payment.
+      payment: paymentFromStripeSession(session, totalAmount),
+      terms_accepted_at: meta.terms_accepted_at ?? null,
       sessions:
         sorted.length > 1
           ? sorted.map((b) => ({

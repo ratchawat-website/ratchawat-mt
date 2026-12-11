@@ -5,12 +5,12 @@ import {
   Heading,
   Html,
   Preview,
-  Section,
   Text,
   Link,
   Hr,
 } from "@react-email/components";
 import type { BookingEmailData } from "../types";
+import { BookingFooter, BookingSummary } from "./parts";
 import {
   PRIVATE_CANCELLATION_POLICY,
   ROOM_RESERVATION_POLICY,
@@ -20,12 +20,6 @@ interface Props {
   booking: BookingEmailData;
   packageName: string;
 }
-
-const CAMP_LABEL: Record<string, string> = {
-  "bo-phut": "Bo Phut",
-  "plai-laem": "Plai Laem",
-  both: "Plai Laem stay, both camps for training",
-};
 
 export function BookingConfirmed({ booking, packageName }: Props) {
   const includesAccommodation =
@@ -52,51 +46,7 @@ export function BookingConfirmed({ booking, packageName }: Props) {
             training is locked in. Here is your summary.
           </Text>
 
-          <Section>
-            <Text>
-              <strong>Package:</strong> {packageName}
-            </Text>
-            {booking.sessions && booking.sessions.length > 1 ? (
-              <>
-                <Text>
-                  <strong>Your sessions:</strong>
-                </Text>
-                {booking.sessions.map((s) => (
-                  <Text
-                    key={`${s.date}-${s.time_slot}`}
-                    style={{ marginLeft: 12 }}
-                  >
-                    {s.date} at {s.time_slot}
-                  </Text>
-                ))}
-              </>
-            ) : (
-              <>
-                <Text>
-                  <strong>Start date:</strong> {booking.start_date}
-                </Text>
-                {booking.time_slot && (
-                  <Text>
-                    <strong>Time:</strong> {booking.time_slot}
-                  </Text>
-                )}
-              </>
-            )}
-            {booking.end_date && (
-              <Text>
-                <strong>End date:</strong> {booking.end_date}
-              </Text>
-            )}
-            {booking.camp && (
-              <Text>
-                <strong>Location:</strong> {CAMP_LABEL[booking.camp]}
-              </Text>
-            )}
-            <Text>
-              <strong>Total paid:</strong>{" "}
-              {booking.price_amount.toLocaleString("en-US")} THB
-            </Text>
-          </Section>
+          <BookingSummary booking={booking} packageName={packageName} />
 
           {booking.type === "private" && (
             <Text style={{ fontSize: 12, color: "#999" }}>
@@ -140,10 +90,7 @@ export function BookingConfirmed({ booking, packageName }: Props) {
             </Link>
           </Text>
 
-          <Hr />
-          <Text style={{ fontSize: 12, color: "#999" }}>
-            Booking ID: {booking.id}
-          </Text>
+          <BookingFooter booking={booking} />
         </Container>
       </Body>
     </Html>
