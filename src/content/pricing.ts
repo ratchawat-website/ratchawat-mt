@@ -91,6 +91,26 @@ export const PRICES: PriceItem[] = [
     bookingType: "training",
   },
   {
+    id: "group-5-class-pack",
+    stripeProductIdTest: "prod_VmvmPGg4VbFWLo",
+    stripePriceIdTest: "price_1UlLuZRu1Uc6NzUvHhwktRKr",
+    name: "5 Group Classes Pack",
+    nameShort: "5 Classes",
+    category: "group",
+    price: 1600,
+    currency: "THB",
+    unit: "5 classes",
+    description:
+      "5 group Muay Thai classes for 1,600 THB. Use within 2 weeks of your start date.",
+    includes: [
+      "5 group classes (morning or afternoon)",
+      "Use within 2 weeks",
+      "All equipment provided",
+      "Both locations",
+    ],
+    bookingType: "training",
+  },
+  {
     id: "weekly-1x",
     stripeProductIdLive: "prod_UQ3932FZmwqVb1",
     stripePriceIdLive: "price_1TRD3BRu1Uc6NzUvkhc3AX8l",
