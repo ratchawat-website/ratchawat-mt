@@ -12,6 +12,15 @@ import {
   TURNSTILE_ENABLED,
   useTurnstile,
 } from "@/components/security/use-turnstile";
+import TermsAcceptance, {
+  focusTermsCheckbox,
+} from "@/components/booking/TermsAcceptance";
+import VatBreakdown from "@/components/booking/VatBreakdown";
+import {
+  computeVat,
+  formatThbAmount,
+  VAT_PRICE_NOTE,
+} from "@/lib/booking/vat";
 
 type DtvPriceId = "dtv-6m-2x" | "dtv-6m-4x" | "dtv-6m-unlimited";
 
@@ -31,6 +40,7 @@ interface FormState {
   arrival_date: string;
   price_id: DtvPriceId | "";
   committed: boolean;
+  terms_accepted: boolean;
 }
 
 const INITIAL_STATE: FormState = {
@@ -47,6 +57,7 @@ const INITIAL_STATE: FormState = {
   arrival_date: "",
   price_id: "",
   committed: false,
+  terms_accepted: false,
 };
 
 const inputCls =
@@ -121,6 +132,10 @@ function validate(form: FormState): Record<string, string> {
 
   if (!form.price_id) errors.price_id = "Please choose a package.";
   if (!form.committed) errors.committed = "Please confirm the commitment.";
+  if (!form.terms_accepted) {
+    errors.terms_accepted =
+      "Please accept the Terms & Conditions to continue to payment.";
+  }
   return errors;
 }
 
@@ -157,6 +172,12 @@ export default function DtvApplyForm() {
     if (Object.keys(v).length > 0) {
       setErrors(v);
       const firstKey = Object.keys(v)[0];
+      // Only the T&C box is missing: move focus onto it so keyboard and
+      // screen-reader users land on what blocks the payment.
+      if (firstKey === "terms_accepted") {
+        focusTermsCheckbox();
+        return;
+      }
       const el = document.querySelector<HTMLElement>(`[data-field="${firstKey}"]`);
       el?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
@@ -186,6 +207,7 @@ export default function DtvApplyForm() {
           arrival_date: form.arrival_date,
           price_id: form.price_id,
           committed: form.committed,
+          terms_accepted: form.terms_accepted,
           cf_turnstile_token: captcha.token,
         }),
       });
@@ -436,7 +458,17 @@ export default function DtvApplyForm() {
             </button>
           ))}
           {errors.price_id && <p className="text-primary text-xs mt-1">{errors.price_id}</p>}
+          <p className="text-on-surface-variant text-xs pt-1">{VAT_PRICE_NOTE}</p>
         </div>
+
+        {selected && selected.price !== null && (
+          <div className="mt-6 rounded-[var(--radius-card)] border-2 border-outline-variant bg-surface p-4">
+            <p className="text-xs font-semibold uppercase tracking-widest text-on-surface-variant mb-3">
+              Payment summary
+            </p>
+            <VatBreakdown netAmount={selected.price} totalLabel="Total to pay" />
+          </div>
+        )}
 
         <label
           data-field="committed"
@@ -481,16 +513,27 @@ export default function DtvApplyForm() {
         action="dtv-apply"
       />
 
+      <TermsAcceptance
+        checked={form.terms_accepted}
+        onChange={(v) => update("terms_accepted", v)}
+        showError={!!errors.terms_accepted}
+      />
+
       <div className="flex flex-col sm:flex-row items-center gap-4 pt-2">
+        {/* Unticked T&C: looks disabled but stays clickable (aria-disabled)
+            so the submit runs validate() and explains what is missing. */}
         <button
           type="submit"
           disabled={submitting || (TURNSTILE_ENABLED && !captcha.ready)}
-          className="btn-primary w-full sm:w-auto justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+          aria-disabled={!form.terms_accepted || undefined}
+          className={`btn-primary w-full sm:w-auto justify-center disabled:opacity-50 disabled:cursor-not-allowed ${
+            form.terms_accepted ? "" : "opacity-50 cursor-not-allowed"
+          }`}
         >
           {submitting
             ? "Redirecting to payment..."
             : selected && selected.price
-              ? `Continue to payment: ${selected.price.toLocaleString("en-US")} THB`
+              ? `Continue to payment: ${formatThbAmount(computeVat(selected.price).gross)} THB`
               : "Continue to payment"}
           <span className="btn-arrow">&rarr;</span>
         </button>

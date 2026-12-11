@@ -10,6 +10,7 @@ import ContactInfoForm, {
   isContactInfoValid,
 } from "@/components/booking/ContactInfoForm";
 import BookingReview from "@/components/booking/BookingReview";
+import VatBreakdown from "@/components/booking/VatBreakdown";
 import GlassCard from "@/components/ui/GlassCard";
 import { MapPin, Swords, Brain, Shield, Zap } from "lucide-react";
 import { getPriceById } from "@/content/pricing";
@@ -20,6 +21,14 @@ import { formatDateLong } from "@/lib/utils/date-format";
 import { format } from "date-fns";
 import TurnstileWidget from "@/components/security/TurnstileWidget";
 import { useTurnstile } from "@/components/security/use-turnstile";
+import TermsAcceptance, {
+  focusTermsCheckbox,
+} from "@/components/booking/TermsAcceptance";
+import {
+  computeVat,
+  formatThbAmount,
+  VAT_PRICE_NOTE,
+} from "@/lib/booking/vat";
 import { ROOM_RESERVATION_POLICY } from "@/content/policies";
 
 const STEPS = ["Info", "Tier", "Camp & Date", "Contact", "Review"];
@@ -58,6 +67,8 @@ export default function FighterWizard() {
   const [contact, setContact] = useState<ContactInfo>(DEFAULT_CONTACT);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [termsError, setTermsError] = useState(false);
   const captcha = useTurnstile();
 
   // Fighter program runs at Plai Laem only: camp stays locked to plai-laem.
@@ -117,6 +128,7 @@ export default function FighterWizard() {
             client_nationality: contact.nationality || undefined,
             notes: contact.notes || undefined,
             cf_turnstile_token: captcha.token,
+            terms_accepted: termsAccepted,
           }),
         });
       } else if (tier === "only" && camp && date) {
@@ -135,6 +147,7 @@ export default function FighterWizard() {
             client_nationality: contact.nationality || undefined,
             notes: contact.notes || undefined,
             cf_turnstile_token: captcha.token,
+            terms_accepted: termsAccepted,
           }),
         });
       } else {
@@ -160,10 +173,10 @@ export default function FighterWizard() {
 
   const submitLabel = hasStay
     ? quote
-      ? `Pay ${quote.total.toLocaleString("en-US")} THB`
+      ? `Pay ${formatThbAmount(computeVat(quote.total).gross)} THB`
       : "Pay"
     : fighterOnly.price
-      ? `Pay ${fighterOnly.price.toLocaleString("en-US")} THB`
+      ? `Pay ${formatThbAmount(computeVat(fighterOnly.price).gross)} THB`
       : "Pay";
 
   return (
@@ -175,6 +188,11 @@ export default function FighterWizard() {
       isFinalStep={step === 4}
       isSubmitting={isSubmitting}
       submitLabel={submitLabel}
+      termsAccepted={termsAccepted}
+      onTermsMissing={() => {
+        setTermsError(true);
+        focusTermsCheckbox();
+      }}
       onSubmit={handleSubmit}
     >
       {/* Step 0: Info */}
@@ -304,6 +322,9 @@ export default function FighterWizard() {
               </button>
             );
           })}
+          <p className="text-on-surface-variant text-xs pt-1">
+            {VAT_PRICE_NOTE}
+          </p>
         </div>
       )}
 
@@ -404,9 +425,10 @@ export default function FighterWizard() {
                         {quote.extraNightRate.toLocaleString("en-US")} THB
                       </p>
                     )}
-                    <p className="font-serif text-lg font-bold text-primary pt-1">
-                      Total: {quote.total.toLocaleString("en-US")} THB
-                    </p>
+                    <VatBreakdown
+                      netAmount={quote.total}
+                      className="pt-2 mt-1 border-t-2 border-primary/20"
+                    />
                     <ul className="text-xs text-on-surface-variant pt-2 space-y-0.5">
                       {quote.copyNotes.map((n) => (
                         <li key={n}>{n}</li>
@@ -487,6 +509,14 @@ export default function FighterWizard() {
               <p className="text-on-surface text-sm">{error}</p>
             </div>
           )}
+          <TermsAcceptance
+            checked={termsAccepted}
+            onChange={(v) => {
+              setTermsAccepted(v);
+              if (v) setTermsError(false);
+            }}
+            showError={termsError}
+          />
         </div>
       )}
     </BookingWizard>

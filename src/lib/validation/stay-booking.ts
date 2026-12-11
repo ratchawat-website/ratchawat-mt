@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { todayInBangkok } from "@/lib/utils/bangkok-time";
+import { TermsAcceptedSchema } from "@/lib/validation/terms";
 
 const DateString = z
   .string()
@@ -16,6 +17,7 @@ export const StayCheckoutSchema = z
     client_phone: z.string().trim().min(6).max(30),
     client_nationality: z.string().trim().min(2).max(60).optional(),
     notes: z.string().trim().max(1000).optional(),
+    terms_accepted: TermsAcceptedSchema,
   })
   .refine((d) => d.check_out > d.check_in, {
     path: ["check_out"],

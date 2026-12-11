@@ -1,5 +1,7 @@
 import Link from "next/link";
 import Stripe from "stripe";
+import { getPaidAmount } from "@/lib/stripe/paid-amount";
+import { formatThbAmount, VAT_RATE_PERCENT } from "@/lib/booking/vat";
 import { generatePageMeta } from "@/lib/seo/meta";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import GlassCard from "@/components/ui/GlassCard";
@@ -28,7 +30,9 @@ interface DtvSummary {
   firstName: string;
   arrivalDate: string;
   trainingStartDate: string;
+  /** Charged amount incl. VAT, from the Stripe session. */
   amount: number;
+  vat: number;
 }
 
 type DtvResolution =
@@ -59,6 +63,7 @@ async function resolveApplication(
     if (error || !data) return { state: "unknown" };
 
     const pkg = getPriceById(data.price_id);
+    const paid = getPaidAmount(session, data.price_amount);
     return {
       state: "paid",
       application: {
@@ -67,7 +72,8 @@ async function resolveApplication(
         firstName: data.first_name,
         arrivalDate: data.arrival_date,
         trainingStartDate: data.training_start_date,
-        amount: data.price_amount,
+        amount: paid.total,
+        vat: paid.vat,
       },
     };
   } catch (err) {
@@ -183,9 +189,15 @@ export default async function DtvConfirmedPage({ searchParams }: Props) {
                     Total paid
                   </span>
                   <span className="font-serif text-xl font-bold text-primary">
-                    {application.amount.toLocaleString("en-US")} THB
+                    {formatThbAmount(application.amount)} THB
                   </span>
                 </div>
+                {application.vat > 0 && (
+                  <p className="text-on-surface-variant text-xs text-right">
+                    Includes {formatThbAmount(application.vat)} THB VAT (
+                    {VAT_RATE_PERCENT}%)
+                  </p>
+                )}
                 <p className="text-on-surface-variant text-xs pt-2">
                   Application ID: {application.id}
                 </p>

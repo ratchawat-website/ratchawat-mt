@@ -21,6 +21,14 @@ import {
 } from "@/content/schedule";
 import TurnstileWidget from "@/components/security/TurnstileWidget";
 import { useTurnstile } from "@/components/security/use-turnstile";
+import TermsAcceptance, {
+  focusTermsCheckbox,
+} from "@/components/booking/TermsAcceptance";
+import {
+  computeVat,
+  formatThbAmount,
+  VAT_PRICE_NOTE,
+} from "@/lib/booking/vat";
 import { formatDateLong } from "@/lib/utils/date-format";
 import {
   computeBookingAmount,
@@ -90,6 +98,8 @@ export default function PrivateWizard() {
   }));
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [termsError, setTermsError] = useState(false);
   const captcha = useTurnstile();
 
   // Package or camp change invalidates the cart (price and capacity change).
@@ -163,6 +173,7 @@ export default function PrivateWizard() {
           client_nationality: contact.nationality || undefined,
           notes: contact.notes || undefined,
           cf_turnstile_token: captcha.token,
+          terms_accepted: termsAccepted,
         }),
       });
       const data = await res.json();
@@ -186,7 +197,12 @@ export default function PrivateWizard() {
       canProceed={canProceed()}
       isFinalStep={step === 4}
       isSubmitting={isSubmitting}
-      submitLabel={`Pay ${totalAmount.toLocaleString("en-US")} THB`}
+      submitLabel={`Pay ${formatThbAmount(computeVat(totalAmount).gross)} THB`}
+      termsAccepted={termsAccepted}
+      onTermsMissing={() => {
+        setTermsError(true);
+        focusTermsCheckbox();
+      }}
       onSubmit={handleSubmit}
     >
       {/* Step 0: Session type */}
@@ -262,6 +278,9 @@ export default function PrivateWizard() {
               )}
             </div>
           )}
+          <p className="text-on-surface-variant text-xs pt-1">
+            {VAT_PRICE_NOTE}
+          </p>
         </div>
       )}
 
@@ -530,6 +549,14 @@ export default function PrivateWizard() {
               <p className="text-on-surface text-sm">{error}</p>
             </div>
           )}
+          <TermsAcceptance
+            checked={termsAccepted}
+            onChange={(v) => {
+              setTermsAccepted(v);
+              if (v) setTermsError(false);
+            }}
+            showError={termsError}
+          />
         </div>
       )}
     </BookingWizard>

@@ -9,6 +9,7 @@ const base = {
   client_name: "Test Client",
   client_email: "test@example.com",
   client_phone: "+66123456789",
+  terms_accepted: true as const,
 };
 
 describe("BookingRequestSchema sessions", () => {
@@ -85,6 +86,7 @@ describe("start_date floor (Bangkok calendar)", () => {
     client_name: "Test Client",
     client_email: "test@example.com",
     client_phone: "0630802876",
+    terms_accepted: true as const,
   };
 
   it("rejects a past start_date for training", () => {

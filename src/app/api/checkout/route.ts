@@ -8,6 +8,8 @@ import { checkRangeAvailability, findOverbookedNight } from "@/lib/admin/availab
 import { getCheckoutOrigin } from "@/lib/utils/origin";
 import { formatDateLong } from "@/lib/utils/date-format";
 import { verifyTurnstile } from "@/lib/security/turnstile";
+import { getVatTaxRateId } from "@/lib/stripe/vat-tax-rate";
+import { buildTermsEvidence } from "@/lib/stripe/checkout-terms";
 import {
   PRIVATE_SLOT_CAPACITY,
   isSlotWithinCutoff,
@@ -70,6 +72,20 @@ export async function POST(request: Request) {
         { status: 500 },
       );
     }
+    // Fail closed before any DB write: a session without the VAT line would
+    // undercharge by 7% (T&C §1 says VAT is always added at checkout).
+    const vatTaxRateId = getVatTaxRateId();
+    if (!vatTaxRateId) {
+      console.error(
+        "VAT tax rate missing for current Stripe mode. Run npm run stripe:seed-vat.",
+      );
+      return NextResponse.json(
+        { error: "Payment is temporarily unavailable. Please contact us on WhatsApp." },
+        { status: 500 },
+      );
+    }
+    // Server timestamp of the T&C acceptance (schema already required it).
+    const termsEvidence = buildTermsEvidence();
 
     const bounds = getParticipantBounds(pkg);
     if (
@@ -252,11 +268,20 @@ export async function POST(request: Request) {
               quantity:
                 getStripeQuantity(pkg, data.num_participants) *
                 sessions.length,
+              tax_rates: [vatTaxRateId],
             },
           ],
           metadata: {
             booking_id: insertedBookingIds[0],
             booking_group_id: groupId,
+            ...termsEvidence,
+          },
+          payment_intent_data: {
+            metadata: {
+              booking_id: insertedBookingIds[0],
+              booking_group_id: groupId,
+              ...termsEvidence,
+            },
           },
           customer_email: data.client_email,
           success_url: `${origin}/booking/confirmed?session_id={CHECKOUT_SESSION_ID}`,
@@ -359,10 +384,18 @@ export async function POST(request: Request) {
           {
             price: stripePriceId,
             quantity: getStripeQuantity(pkg, data.num_participants),
+            tax_rates: [vatTaxRateId],
           },
         ],
         metadata: {
           booking_id: booking.id,
+          ...termsEvidence,
+        },
+        payment_intent_data: {
+          metadata: {
+            booking_id: booking.id,
+            ...termsEvidence,
+          },
         },
         customer_email: data.client_email,
         success_url: `${origin}/booking/confirmed?session_id={CHECKOUT_SESSION_ID}`,

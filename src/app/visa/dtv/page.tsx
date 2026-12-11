@@ -1,3 +1,4 @@
+import VatNote from "@/components/ui/VatNote";
 import { generatePageMeta } from "@/lib/seo/meta";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import GlassCard from "@/components/ui/GlassCard";
@@ -327,7 +328,10 @@ export default function DTVVisaPage() {
               );
             })}
           </div>
-          <p className="mt-8 text-center text-on-surface-variant text-sm max-w-2xl mx-auto">
+          <div className="mt-8 text-center">
+            <VatNote />
+          </div>
+          <p className="mt-6 text-center text-on-surface-variant text-sm max-w-2xl mx-auto">
             {DTV_POLICY_REFUSAL}
           </p>
           <div className="mt-8 max-w-2xl mx-auto flex items-start gap-3 rounded-[var(--radius-card)] border-2 border-primary/30 bg-primary/5 p-4">

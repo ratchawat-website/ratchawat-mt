@@ -9,6 +9,8 @@ import { checkRangeAvailability, findOverbookedNight } from "@/lib/admin/availab
 import { getCheckoutOrigin } from "@/lib/utils/origin";
 import { verifyTurnstile } from "@/lib/security/turnstile";
 import { formatDateShort } from "@/lib/utils/date-format";
+import { getVatTaxRateId } from "@/lib/stripe/vat-tax-rate";
+import { buildTermsEvidence } from "@/lib/stripe/checkout-terms";
 
 function getStripe(): Stripe {
   if (!process.env.STRIPE_SECRET_KEY) {
@@ -76,6 +78,18 @@ export async function POST(request: Request) {
         { status: 500 },
       );
     }
+    // Fail closed before any DB write: never charge a stay without VAT.
+    const vatTaxRateId = getVatTaxRateId();
+    if (!vatTaxRateId) {
+      console.error(
+        "VAT tax rate missing for current Stripe mode. Run npm run stripe:seed-vat.",
+      );
+      return NextResponse.json(
+        { error: "Payment is temporarily unavailable. Please contact us on WhatsApp." },
+        { status: 500 },
+      );
+    }
+    const termsEvidence = buildTermsEvidence();
 
     const supabase = createAdminClient();
     const { data: booking, error } = await supabase
@@ -139,17 +153,19 @@ export async function POST(request: Request) {
           {
             price_data: {
               currency: "thb",
-              unit_amount: quote.total * 100, // satang
+              unit_amount: quote.total * 100, // satang, NET (VAT added by tax_rates)
               product: stayProduct,
             },
             quantity: 1,
+            tax_rates: [vatTaxRateId],
           },
         ],
-        metadata: { booking_id: booking.id },
+        metadata: { booking_id: booking.id, ...termsEvidence },
         customer_email: data.client_email,
         success_url: `${origin}/booking/confirmed?session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${origin}/booking?cancelled=1`,
         payment_intent_data: {
+          metadata: { booking_id: booking.id, ...termsEvidence },
           description: `${quote.label} · ${quote.nights} nights · ${formatDateShort(new Date(`${data.check_in}T00:00:00`))} to ${formatDateShort(new Date(`${data.check_out}T00:00:00`))}`,
         },
       });

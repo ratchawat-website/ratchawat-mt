@@ -1,3 +1,4 @@
+import VatNote from "@/components/ui/VatNote";
 import { generatePageMeta } from "@/lib/seo/meta";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import CTABanner from "@/components/ui/CTABanner";
@@ -120,6 +121,7 @@ export default function ProgramsPage() {
               Drop-in sessions start at 400 THB. Weekly and monthly packages bring the price down.{" "}
               <Link href="/pricing" className="text-primary hover:text-primary-dim transition-colors font-medium">See full pricing</Link>.
             </p>
+            <VatNote />
           </div>
         </div>
       </section>

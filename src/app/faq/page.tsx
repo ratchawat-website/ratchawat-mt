@@ -80,12 +80,12 @@ const faqs = [
   {
     question: "Can I book and pay online?",
     answer:
-      "Yes. You can book any program and pay securely through our site via Stripe. You get an email confirmation with the details right after payment.",
+      "Yes. You can book any program and pay securely through our site via Stripe. Prices exclude 7% VAT, which is added at checkout. You get an email confirmation with the details right after payment.",
   },
   {
     question: "What if I need to change or cancel my booking?",
     answer:
-      "Message us on WhatsApp or email as soon as you know. For group classes, rescheduling is usually straightforward. For private sessions booked less than 12 hours ahead, we handle it through WhatsApp instead of online booking.",
+      "It depends on what you booked. Private sessions: tell us at least 24 hours before and you may get a refund or a new date. Less than 24 hours before, the session is non-refundable. Group classes are non-refundable, but we can sometimes move you to another session if there is space. Room bookings are non-refundable and cannot be changed, including for early departure or no-show. Message us on WhatsApp as soon as you know. Full details are in our Terms & Conditions at ratchawatmuaythai.com/terms.",
   },
 ];
 

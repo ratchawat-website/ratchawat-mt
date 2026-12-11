@@ -1,3 +1,4 @@
+import VatNote from "@/components/ui/VatNote";
 import { generatePageMeta } from "@/lib/seo/meta";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import GlassCard from "@/components/ui/GlassCard";
@@ -170,9 +171,10 @@ export default function GroupAdultsPage() {
               {" "}camp pages.
             </p>
             <p>
-              Drop-in: 400 THB per session. Weekly packages from 2,000 THB.{" "}
+              Drop-in: 400 THB per session. 5 classes for 1,600 THB (use within 2 weeks). Weekly packages from 2,000 THB.{" "}
               <Link href="/pricing" className="text-primary hover:text-primary-dim transition-colors font-medium">See full pricing</Link>.
             </p>
+            <VatNote />
           </div>
         </div>
       </section>

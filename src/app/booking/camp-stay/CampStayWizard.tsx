@@ -10,6 +10,7 @@ import ContactInfoForm, {
   isContactInfoValid,
 } from "@/components/booking/ContactInfoForm";
 import BookingReview from "@/components/booking/BookingReview";
+import VatBreakdown from "@/components/booking/VatBreakdown";
 import { getRateCard, type StayUnit } from "@/content/stay-pricing";
 import { computeStayPrice } from "@/lib/booking/stay";
 import { getStayUnitInventoryKey } from "@/lib/admin/inventory";
@@ -17,6 +18,14 @@ import { formatDateLong } from "@/lib/utils/date-format";
 import { format } from "date-fns";
 import TurnstileWidget from "@/components/security/TurnstileWidget";
 import { useTurnstile } from "@/components/security/use-turnstile";
+import TermsAcceptance, {
+  focusTermsCheckbox,
+} from "@/components/booking/TermsAcceptance";
+import {
+  computeVat,
+  formatThbAmount,
+  VAT_PRICE_NOTE,
+} from "@/lib/booking/vat";
 import { ROOM_RESERVATION_POLICY } from "@/content/policies";
 
 const STEPS = ["Accommodation", "Dates", "Contact", "Review"];
@@ -46,6 +55,8 @@ export default function CampStayWizard() {
   const [contact, setContact] = useState<ContactInfo>(DEFAULT_CONTACT);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [termsError, setTermsError] = useState(false);
   const captcha = useTurnstile();
   const plan = "normal" as const;
 
@@ -99,6 +110,7 @@ export default function CampStayWizard() {
           client_nationality: contact.nationality || undefined,
           notes: contact.notes || undefined,
           cf_turnstile_token: captcha.token,
+          terms_accepted: termsAccepted,
         }),
       });
       const data = await res.json();
@@ -123,8 +135,13 @@ export default function CampStayWizard() {
       isFinalStep={step === 3}
       isSubmitting={isSubmitting}
       submitLabel={
-        quote ? `Pay ${quote.total.toLocaleString("en-US")} THB` : "Pay"
+        quote ? `Pay ${formatThbAmount(computeVat(quote.total).gross)} THB` : "Pay"
       }
+      termsAccepted={termsAccepted}
+      onTermsMissing={() => {
+        setTermsError(true);
+        focusTermsCheckbox();
+      }}
       onSubmit={handleSubmit}
     >
       {/* Step 0: Accommodation */}
@@ -179,6 +196,9 @@ export default function CampStayWizard() {
               );
             })}
           </div>
+          <p className="text-on-surface-variant text-xs mt-3">
+            {VAT_PRICE_NOTE}
+          </p>
         </div>
       )}
 
@@ -213,9 +233,10 @@ export default function CampStayWizard() {
                   {quote.extraNightRate.toLocaleString("en-US")} THB
                 </p>
               )}
-              <p className="font-serif text-lg font-bold text-primary pt-1">
-                Total: {quote.total.toLocaleString("en-US")} THB
-              </p>
+              <VatBreakdown
+                netAmount={quote.total}
+                className="pt-2 mt-1 border-t-2 border-primary/20"
+              />
               <ul className="text-xs text-on-surface-variant pt-2 space-y-0.5">
                 {quote.copyNotes.map((n) => (
                   <li key={n}>{n}</li>
@@ -269,6 +290,14 @@ export default function CampStayWizard() {
               <p className="text-on-surface text-sm">{error}</p>
             </div>
           )}
+          <TermsAcceptance
+            checked={termsAccepted}
+            onChange={(v) => {
+              setTermsAccepted(v);
+              if (v) setTermsError(false);
+            }}
+            showError={termsError}
+          />
         </div>
       )}
     </BookingWizard>

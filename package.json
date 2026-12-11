@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "stripe:seed": "tsx scripts/stripe-seed-products.ts"
+    "stripe:seed": "tsx scripts/stripe-seed-products.ts",
+    "stripe:seed-vat": "tsx scripts/stripe-seed-vat.ts"
   },
   "dependencies": {
     "@react-email/components": "^1.0.12",

@@ -1,3 +1,4 @@
+import VatNote from "@/components/ui/VatNote";
 import { generatePageMeta } from "@/lib/seo/meta";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import GlassCard from "@/components/ui/GlassCard";
@@ -221,6 +222,7 @@ export default function PrivateLessonsPage() {
               <span className="font-serif text-2xl font-bold text-primary">{privateKidsGroup.price!.toLocaleString("en-US")} <span className="text-xs font-normal text-on-surface-variant">THB/kid</span></span>
             </div>
           </div>
+          <VatNote className="mt-6" />
         </div>
       </section>
 

@@ -1,3 +1,4 @@
+import VatNote from "@/components/ui/VatNote";
 import { generatePageMeta } from "@/lib/seo/meta";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import GlassCard from "@/components/ui/GlassCard";
@@ -303,6 +304,7 @@ export default function FighterProgramPage() {
                 <strong className="text-on-surface">Fighter + Private Bungalow:</strong> 25,500 THB for 30 nights, then 850 THB per extra night (electricity separate). Premium tier with king bed, kitchenette, and private terrace. Only 1 bungalow on-site.
               </li>
             </ul>
+            <VatNote />
             <p>
               See the{" "}
               <Link href="/accommodation" className="text-primary hover:text-primary-dim transition-colors font-medium">accommodation page</Link>

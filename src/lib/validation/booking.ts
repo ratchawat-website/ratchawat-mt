@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { PRIVATE_SLOTS } from "@/lib/config/slots";
 import { todayInBangkok } from "@/lib/utils/bangkok-time";
+import { TermsAcceptedSchema } from "@/lib/validation/terms";
 
 export const BookingTypeSchema = z.enum([
   "training",
@@ -37,6 +38,7 @@ export const BookingRequestSchema = z
     client_nationality: z.string().trim().min(2).max(60).optional(),
     notes: z.string().trim().max(1000).optional(),
     sessions: z.array(SessionSchema).min(1).max(10).optional(),
+    terms_accepted: TermsAcceptedSchema,
   })
   .superRefine((data, ctx) => {
     // Private sessions are covered by the per-slot cutoff (stricter than a

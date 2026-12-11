@@ -1,6 +1,7 @@
 "use client";
 
 import GlassCard from "@/components/ui/GlassCard";
+import VatBreakdown from "@/components/booking/VatBreakdown";
 
 interface ReviewRow {
   label: string;
@@ -9,6 +10,7 @@ interface ReviewRow {
 
 interface Props {
   rows: ReviewRow[];
+  /** NET amount (catalog price, excl. VAT); VAT is added on display. */
   totalAmount: number;
   note?: string;
 }
@@ -28,13 +30,12 @@ export default function BookingReview({ rows, totalAmount, note }: Props) {
             </span>
           </div>
         ))}
-        <div className="flex justify-between pt-2 border-t border-outline-variant">
-          <span className="text-on-surface font-semibold">Total</span>
-          <span className="font-serif text-xl font-bold text-primary">
-            {totalAmount.toLocaleString("en-US")} THB
-          </span>
-        </div>
       </div>
+      <VatBreakdown
+        netAmount={totalAmount}
+        totalLabel="Total to pay"
+        className="mt-3 pt-3 border-t-2 border-outline-variant"
+      />
       {note && (
         <p className="text-on-surface-variant text-xs mt-4 leading-relaxed">
           {note}

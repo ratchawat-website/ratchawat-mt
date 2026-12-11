@@ -14,6 +14,14 @@ import { getPricesByBookingType, getPriceById } from "@/content/pricing";
 import { format } from "date-fns";
 import TurnstileWidget from "@/components/security/TurnstileWidget";
 import { useTurnstile } from "@/components/security/use-turnstile";
+import TermsAcceptance, {
+  focusTermsCheckbox,
+} from "@/components/booking/TermsAcceptance";
+import {
+  computeVat,
+  formatThbAmount,
+  VAT_PRICE_NOTE,
+} from "@/lib/booking/vat";
 
 const STEPS = ["Package", "Camp", "Date", "Contact", "Review"];
 
@@ -61,6 +69,8 @@ export default function TrainingWizard() {
   const [contact, setContact] = useState<ContactInfo>(DEFAULT_CONTACT);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [termsError, setTermsError] = useState(false);
   const captcha = useTurnstile();
 
   const selectedPackage = priceId ? getPriceById(priceId) : null;
@@ -94,6 +104,7 @@ export default function TrainingWizard() {
           client_nationality: contact.nationality || undefined,
           notes: contact.notes || undefined,
           cf_turnstile_token: captcha.token,
+          terms_accepted: termsAccepted,
         }),
       });
       const data = await res.json();
@@ -124,9 +135,14 @@ export default function TrainingWizard() {
       isSubmitting={isSubmitting}
       submitLabel={
         selectedPackage && selectedPackage.price
-          ? `Pay ${selectedPackage.price.toLocaleString("en-US")} THB`
+          ? `Pay ${formatThbAmount(computeVat(selectedPackage.price).gross)} THB`
           : "Pay"
       }
+      termsAccepted={termsAccepted}
+      onTermsMissing={() => {
+        setTermsError(true);
+        focusTermsCheckbox();
+      }}
       onSubmit={handleSubmit}
     >
       {/* Step 0: Package */}
@@ -173,6 +189,9 @@ export default function TrainingWizard() {
               </div>
             </button>
           ))}
+          <p className="text-on-surface-variant text-xs pt-1">
+            {VAT_PRICE_NOTE}
+          </p>
         </div>
       )}
 
@@ -280,6 +299,14 @@ export default function TrainingWizard() {
               <p className="text-on-surface text-sm">{error}</p>
             </div>
           )}
+          <TermsAcceptance
+            checked={termsAccepted}
+            onChange={(v) => {
+              setTermsAccepted(v);
+              if (v) setTermsError(false);
+            }}
+            showError={termsError}
+          />
         </div>
       )}
     </BookingWizard>

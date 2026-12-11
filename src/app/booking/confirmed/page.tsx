@@ -1,5 +1,7 @@
 import Link from "next/link";
 import Stripe from "stripe";
+import { getPaidAmount } from "@/lib/stripe/paid-amount";
+import { formatThbAmount, VAT_RATE_PERCENT } from "@/lib/booking/vat";
 import { generatePageMeta } from "@/lib/seo/meta";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import GlassCard from "@/components/ui/GlassCard";
@@ -30,7 +32,9 @@ interface BookingSummary {
   endDate: string | null;
   timeSlot: string | null;
   camp: string | null;
+  /** Charged amount incl. VAT, from the Stripe session. */
   amount: number;
+  vat: number;
   clientName: string;
   /** Present when the payment covered a multi-session private cart. */
   sessions: { date: string; timeSlot: string | null }[] | null;
@@ -72,7 +76,8 @@ async function resolveBooking(
 
     if (error || !rows || rows.length === 0) return { state: "unknown" };
     const data = rows[0];
-    const totalAmount = rows.reduce((sum, b) => sum + b.price_amount, 0);
+    const netAmount = rows.reduce((sum, b) => sum + b.price_amount, 0);
+    const paid = getPaidAmount(session, netAmount);
 
     return {
       state: "paid",
@@ -86,7 +91,8 @@ async function resolveBooking(
         endDate: data.end_date,
         timeSlot: data.time_slot,
         camp: data.camp,
-        amount: totalAmount,
+        amount: paid.total,
+        vat: paid.vat,
         clientName: data.client_name,
         sessions:
           rows.length > 1
@@ -252,9 +258,15 @@ export default async function BookingConfirmedPage({ searchParams }: Props) {
                     Total paid
                   </span>
                   <span className="font-serif text-xl font-bold text-primary">
-                    {booking.amount.toLocaleString("en-US")} THB
+                    {formatThbAmount(booking.amount)} THB
                   </span>
                 </div>
+                {booking.vat > 0 && (
+                  <p className="text-on-surface-variant text-xs text-right">
+                    Includes {formatThbAmount(booking.vat)} THB VAT (
+                    {VAT_RATE_PERCENT}%)
+                  </p>
+                )}
                 <p className="text-on-surface-variant text-xs pt-2">
                   Booking ID: {booking.id}
                 </p>

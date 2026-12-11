@@ -1,3 +1,4 @@
+import VatNote from "@/components/ui/VatNote";
 import Link from "next/link";
 import { generatePageMeta } from "@/lib/seo/meta";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
@@ -105,6 +106,7 @@ export default function BookingPage() {
             Four ways to train at Ratchawat. Pick the one that fits you, pay
             securely, get an instant confirmation.
           </p>
+          <VatNote className="mt-5" />
         </div>
       </section>
 

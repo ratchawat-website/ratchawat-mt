@@ -1,3 +1,4 @@
+import { VAT_PRICE_NOTE } from "@/lib/booking/vat";
 import { generatePageMeta } from "@/lib/seo/meta";
 import HeroSection from "@/components/ui/HeroSection";
 import GlassCard from "@/components/ui/GlassCard";
@@ -254,7 +255,7 @@ export default function HomePage() {
                     Training Prices
                   </h2>
                   <p className="text-on-surface-variant text-sm mt-1">
-                    Drop-in, weekly, monthly. No hidden fees.
+                    Drop-in, weekly, monthly. {VAT_PRICE_NOTE}
                   </p>
                 </div>
               </div>

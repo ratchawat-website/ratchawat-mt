@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TermsAcceptedSchema } from "@/lib/validation/terms";
 
 const DTV_PRICE_IDS = ["dtv-6m-2x", "dtv-6m-4x", "dtv-6m-unlimited"] as const;
 
@@ -28,6 +29,7 @@ export const DtvApplicationSchema = z
     committed: z.literal(true, {
       message: "You must confirm the commitment.",
     }),
+    terms_accepted: TermsAcceptedSchema,
   })
   .superRefine((data, ctx) => {
     const today = new Date();

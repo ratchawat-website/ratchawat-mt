@@ -1,3 +1,4 @@
+import VatNote from "@/components/ui/VatNote";
 import { generatePageMeta } from "@/lib/seo/meta";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import GlassCard from "@/components/ui/GlassCard";
@@ -349,9 +350,12 @@ export default function AccommodationPage() {
           <h2 className="font-serif text-xl sm:text-2xl lg:text-3xl font-bold text-on-surface text-center mb-4">
             Camp Stay Packages
           </h2>
-          <p className="text-center text-on-surface-variant text-sm mb-10">
+          <p className="text-center text-on-surface-variant text-sm mb-4">
             Training and accommodation in one price. Electricity is included for stays under 1 month.
           </p>
+          <div className="text-center mb-10">
+            <VatNote />
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto">
             <GlassCard>
               <h3 className="font-serif text-lg font-bold text-on-surface uppercase mb-3">1 Week · Standard Room</h3>

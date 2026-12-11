@@ -15,8 +15,10 @@ import { getRateCard } from "@/content/stay-pricing";
 import {
   DTV_POLICY_REFUSAL,
   PURCHASE_NO_REFUND_POLICY,
+  GROUP_CLASS_POLICY,
   ELECTRICITY_BILLING_NOTE,
 } from "@/content/policies";
+import VatNote from "@/components/ui/VatNote";
 
 const dtv2x = getPriceById("dtv-6m-2x")!;
 const dtv4x = getPriceById("dtv-6m-4x")!;
@@ -110,9 +112,10 @@ export default function PricingPage() {
             Muay Thai Training Prices
           </h1>
           <p className="mt-4 text-on-surface-variant text-lg max-w-2xl mx-auto">
-            Drop-in, weekly, monthly, plus stay and visa packages. No hidden fees.
+            Drop-in, weekly, monthly, plus stay and visa packages.
             All prices include access to both Bo Phut and Plai Laem camps.
           </p>
+          <VatNote className="mt-5" />
         </div>
       </section>
 
@@ -209,6 +212,38 @@ export default function PricingPage() {
             Weekly &amp; Monthly Packages
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            {/* 5-class pack */}
+            <GlassCard className="sm:col-span-2">
+              <h3 className="font-serif text-lg font-bold text-on-surface uppercase mb-4">
+                5 Group Classes Pack
+              </h3>
+              <div className="mb-4">
+                <span className="font-serif text-3xl lg:text-4xl font-bold text-primary">
+                  1,600 THB
+                </span>
+                <span className="text-on-surface-variant text-sm ml-2">
+                  (~$47 USD)
+                </span>
+              </div>
+              <ul className="space-y-2 text-sm text-on-surface-variant mb-6">
+                <li className="flex items-center gap-2">
+                  <Check size={16} className="text-primary shrink-0" /> 5 group classes, morning or afternoon
+                </li>
+                <li className="flex items-center gap-2">
+                  <Check size={16} className="text-primary shrink-0" /> Use within 2 weeks
+                </li>
+                <li className="flex items-center gap-2">
+                  <Check size={16} className="text-primary shrink-0" /> Both locations
+                </li>
+              </ul>
+              <Link
+                href="/booking/training?package=group-5-class-pack"
+                className="btn-primary w-full justify-center"
+              >
+                Book 5 Classes <span className="btn-arrow">&rarr;</span>
+              </Link>
+            </GlassCard>
+
             {/* Weekly 1x/day */}
             <GlassCard>
               <h3 className="font-serif text-lg font-bold text-on-surface uppercase mb-4">
@@ -832,7 +867,11 @@ export default function PricingPage() {
             ?
           </p>
           <p className="text-center mt-4 text-on-surface-variant text-xs">
-            {PURCHASE_NO_REFUND_POLICY}
+            {GROUP_CLASS_POLICY} {PURCHASE_NO_REFUND_POLICY} Full details in our{" "}
+            <Link href="/terms" className="text-primary hover:text-primary-dim font-medium">
+              Terms &amp; Conditions
+            </Link>
+            .
           </p>
         </div>
       </section>

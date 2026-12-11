@@ -12,6 +12,13 @@ interface BookingWizardProps {
   isSubmitting?: boolean;
   submitLabel?: string;
   onSubmit?: () => void;
+  /**
+   * T&C checkbox state. Unticked = the pay button looks and reads as
+   * disabled (aria-disabled) but stays focusable, so a click explains why
+   * through onTermsMissing instead of failing silently.
+   */
+  termsAccepted?: boolean;
+  onTermsMissing?: () => void;
   children: ReactNode;
 }
 
@@ -24,8 +31,11 @@ export default function BookingWizard({
   isSubmitting = false,
   submitLabel = "Pay",
   onSubmit,
+  termsAccepted = true,
+  onTermsMissing,
   children,
 }: BookingWizardProps) {
+  const payReady = canProceed && !isSubmitting && termsAccepted;
   return (
     <div>
       {/* Progress indicator */}
@@ -86,10 +96,17 @@ export default function BookingWizard({
         {isFinalStep ? (
           <button
             type="button"
-            onClick={onSubmit}
+            onClick={() => {
+              if (!termsAccepted) {
+                onTermsMissing?.();
+                return;
+              }
+              onSubmit?.();
+            }}
             disabled={!canProceed || isSubmitting}
+            aria-disabled={!payReady || undefined}
             className={`inline-flex items-center gap-2 font-semibold px-6 py-3 rounded-lg transition-colors text-sm ${
-              canProceed && !isSubmitting
+              payReady
                 ? "bg-primary text-white hover:bg-primary-dim"
                 : "bg-surface-lowest text-on-surface-variant cursor-not-allowed"
             }`}

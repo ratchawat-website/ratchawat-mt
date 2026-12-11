@@ -1,3 +1,4 @@
+import VatNote from "@/components/ui/VatNote";
 import { generatePageMeta } from "@/lib/seo/meta";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import GlassCard from "@/components/ui/GlassCard";
@@ -163,6 +164,7 @@ export default function GroupKidsPage() {
               {" "}for weekly and monthly rates. Questions?{" "}
               <Link href="/contact" className="text-primary hover:text-primary-dim transition-colors font-medium">Get in touch</Link>.
             </p>
+            <VatNote />
           </div>
         </div>
       </section>
