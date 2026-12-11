@@ -212,36 +212,41 @@ export default function PricingPage() {
             Weekly &amp; Monthly Packages
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            {/* 5-class pack */}
+            {/* 5-class pack: full row (7 packages = odd count), laid out
+                horizontally from sm so the wide card has no empty half. */}
             <GlassCard className="sm:col-span-2">
-              <h3 className="font-serif text-lg font-bold text-on-surface uppercase mb-4">
-                5 Group Classes Pack
-              </h3>
-              <div className="mb-4">
-                <span className="font-serif text-3xl lg:text-4xl font-bold text-primary">
-                  1,600 THB
-                </span>
-                <span className="text-on-surface-variant text-sm ml-2">
-                  (~$47 USD)
-                </span>
+              <div className="flex flex-col sm:grid sm:grid-cols-2 sm:gap-x-10 sm:items-center">
+                <div className="sm:col-start-1 sm:row-start-1">
+                  <h3 className="font-serif text-lg font-bold text-on-surface uppercase mb-4">
+                    5 Group Classes Pack
+                  </h3>
+                  <div className="mb-4">
+                    <span className="font-serif text-3xl lg:text-4xl font-bold text-primary">
+                      1,600 THB
+                    </span>
+                    <span className="text-on-surface-variant text-sm ml-2">
+                      (~$47 USD)
+                    </span>
+                  </div>
+                </div>
+                <ul className="space-y-2 text-sm text-on-surface-variant mb-6 sm:mb-0 sm:col-start-2 sm:row-start-1 sm:row-span-2 sm:border-l-2 sm:border-outline-variant sm:pl-10">
+                  <li className="flex items-center gap-2">
+                    <Check size={16} className="text-primary shrink-0" /> 5 group classes, morning or afternoon
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Check size={16} className="text-primary shrink-0" /> Use within 2 weeks
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Check size={16} className="text-primary shrink-0" /> Both locations
+                  </li>
+                </ul>
+                <Link
+                  href="/booking/training?package=group-5-class-pack"
+                  className="btn-primary w-full justify-center sm:col-start-1 sm:row-start-2"
+                >
+                  Book 5 Classes <span className="btn-arrow">&rarr;</span>
+                </Link>
               </div>
-              <ul className="space-y-2 text-sm text-on-surface-variant mb-6">
-                <li className="flex items-center gap-2">
-                  <Check size={16} className="text-primary shrink-0" /> 5 group classes, morning or afternoon
-                </li>
-                <li className="flex items-center gap-2">
-                  <Check size={16} className="text-primary shrink-0" /> Use within 2 weeks
-                </li>
-                <li className="flex items-center gap-2">
-                  <Check size={16} className="text-primary shrink-0" /> Both locations
-                </li>
-              </ul>
-              <Link
-                href="/booking/training?package=group-5-class-pack"
-                className="btn-primary w-full justify-center"
-              >
-                Book 5 Classes <span className="btn-arrow">&rarr;</span>
-              </Link>
             </GlassCard>
 
             {/* Weekly 1x/day */}
